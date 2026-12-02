@@ -16,15 +16,25 @@ ONSITE = re.compile(r"\b(on[ -]?site|hybrid|in[ -]office)\b", re.I)
 CONTRACT = re.compile(r"\b(independent contractor|b2b|business.to.business|contractor|pj)\b", re.I)
 
 
+EXCLUSION_REVERSE = re.compile(r"\b(?:brazil|brasil|latam|latin america|south america)\s+(?:is|are)\s+(?:excluded|not eligible|not supported)\b", re.I)
+HYBRID_REQUIRED = re.compile(r"\b(?:this (?:role|position|job) (?:is|requires)|(?:role|position|job) is|must work|work arrangement:)\s+(?:an?\s+)?(?:hybrid|on[ -]?site|in[ -]office)\b", re.I)
+BRAZIL_COUNTRY = re.compile(r"\b(?:brazil|brasil|latam|latin america|south america)\b", re.I)
+
+
 def brazil_location(location: str, description: str = "") -> tuple[str, str]:
     """Return clean, hub_flag (review), or drop with a reason."""
-    loc = location or ""
-    desc = description or ""
-    if EXCLUDED.search(loc) or EXCLUDED.search(desc):
+    loc = re.sub(r"\bU\.S\.(?:A\.)?", "US", location or "", flags=re.I)
+    desc = re.sub(r"\bU\.S\.(?:A\.)?", "US", description or "", flags=re.I)
+    if any(EXCLUDED.search(x) or EXCLUSION_REVERSE.search(x) for x in (loc, desc)):
         return "drop", "Brazil/LATAM explicitly excluded"
-    if REQUIRED.search(loc) or REQUIRED.search(desc):
-        return "drop", "foreign residency/work authorization restriction"
-    if ONSITE.search(loc):
+    for text in (loc, desc):
+        match = REQUIRED.search(text)
+        if match:
+            clause = re.split(r"[.!?\n]", text[match.start():], maxsplit=1)[0]
+            if BRAZIL_COUNTRY.search(clause):
+                return "hub_flag", "mixed eligibility wording; verify Brazil"
+            return "drop", "foreign residency/work authorization restriction"
+    if ONSITE.search(loc) or HYBRID_REQUIRED.search(desc):
         return "drop", "onsite or hybrid location"
     if BRAZIL.search(loc) and REMOTE.search(loc):
         if RESTRICTED.search(loc):
