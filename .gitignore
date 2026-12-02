@@ -7,6 +7,8 @@ config/targets.md
 config/stories.md
 config/ats_boards.yaml
 config/discovery.yaml
+config/private/
+*.local.md
 
 # --- discovery simulations: fictional profiles, snapshots, labels, runs, raw reports stay private ---
 sim/profiles/

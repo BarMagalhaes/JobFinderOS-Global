@@ -18,6 +18,7 @@ from .ats_adapters import BOARD_URLS, FETCHERS, comp_source_text, fetch_board, f
 from .classify import (CLASSIFY_SCHEMA, LEARNED_FILENAME, NEAR_MISS_LOG, append_near_misses, learn_terms, load_learned,
                        load_near_miss_verdicts, save_learned)
 from .discover import discover_board
+from .global_eligibility import brazil_location, contract_hint
 from .gates import classify_location, lane_for, matches_function, parse_comp, passes_leadership, passes_seniority
 from .llm import LLMCall, PromptLibrary
 from .profile import board_from_url, candidate_brief, role_titles
@@ -226,6 +227,13 @@ def gate_comp(ctx: RunContext, state: State) -> Update:
     out, decisions = [], []
     for c in state.get("location_pass") or []:
         p = c["posting"]
+        if f.brazil_remote:
+            cls, reason = brazil_location(p.get("location", ""), p.get("description", ""))
+            if cls == "drop":
+                decisions.append(decision(p["req_id"], "comp", "drop", reason, "gate_comp"))
+                continue
+            c = {**c, "location_class": cls, "location_reason": reason,
+                 "flags": [*c.get("flags", []), contract_hint(p.get("description", ""))]}
         status, rng = parse_comp(comp_source_text(p), f.min_comp, rule)
         c = {**c, "comp_status": status, "comp_range": rng}
         if status == "under":
@@ -841,7 +849,7 @@ def route_by_score(ctx: RunContext, state: State) -> Update:
             decisions.append(decision(rid, "score", "pass", f"{s}", "route_by_score"))
         else:
             decisions.append(decision(rid, "score", "drop", "below log threshold", "route_by_score"))
-        if s >= th.act:
+        if s >= th.act and (not _f(ctx).brazil_remote or c.get("location_class") == "clean"):
             act_now.append(c)
     surfaced.sort(key=lambda c: -(c.get("score") if c.get("score") is not None else -1))
     return {"surfaced": surfaced, "act_now": act_now, "decisions": decisions}

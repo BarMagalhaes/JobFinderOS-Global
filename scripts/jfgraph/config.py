@@ -17,6 +17,7 @@ from typing import Any
 import yaml
 
 DEFAULT_FILTERS: dict[str, Any] = {
+    "brazil_remote": False,                # opt-in; preserve upstream profiles
     "timezone": "",                       # IANA name; empty = system local time
     "min_comp": 0,                        # total-comp floor; 0 = no floor
     "leadership_only": True,              # require a seniority token in the title
@@ -56,6 +57,7 @@ def _compile_alts(terms: str, *, word_boundary: bool) -> re.Pattern | None:
 
 @dataclass
 class Filters:
+    brazil_remote: bool = False
     timezone: str = DEFAULT_FILTERS["timezone"]
     min_comp: int = 0
     leadership_only: bool = True

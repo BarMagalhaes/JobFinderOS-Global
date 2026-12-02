@@ -51,6 +51,10 @@ JobFinderOS/
 
 ---
 
+## Global fork policy
+
+When `config/ats_boards.yaml` sets `filters.brazil_remote: true`, read `config/global-policy.md` before any search, scoring, digest or application preparation. Its evidence requirements override conflicting outreach timing and routing rules. A score alone never confirms eligibility. Do not delay an urgent application solely for outreach. Keep all candidate inputs and outputs private.
+
 ## Core directives
 
 1. **Never surface roles at the profile's excluded companies** or matching its excluded-profile pattern.

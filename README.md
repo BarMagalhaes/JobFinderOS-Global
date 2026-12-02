@@ -2,7 +2,9 @@
   <img src="assets/hero.svg" width="352" alt="Clawd, the Claude Code mascot, in a prospector's hat with a pickaxe and a gold nugget">
 </p>
 
-<h1 align="center">JobFinderOS</h1>
+<h1 align="center">JobFinderOS-Global</h1>
+
+Brazil-remote pilot fork of [JobFinderOS](https://github.com/matthewprice/JobFinderOS). See [global setup](docs/global-setup.md). The original MIT license and attribution remain intact.
 
 <p align="center"><b>Find your dream job with Claude Code agents. No coffee breaks, no doomscrolling, no sleep till you're hired!</b></p>
 

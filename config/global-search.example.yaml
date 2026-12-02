@@ -1,0 +1,14 @@
+# Copy to config/ats_boards.yaml (private). Add verified employer boards.
+filters:
+  brazil_remote: true
+  timezone: America/Sao_Paulo
+  min_comp: 0
+  leadership_only: false
+  function_terms: 'legal|contracts? manager|chief of staff|program manager|project manager|project coordinator|implementation manager|product manager|strategic projects|business operations|bizops|ai governance'
+  priority_function_terms: 'legal operations|legal program|legal transformation|chief of staff|program manager|project manager|ai governance|contracts? manager'
+  home_region_terms: 'brazil|brasil|latam|latin america'
+  home_region_label: Brazil
+  lane_labels:
+    A: Legal, program and strategic operations
+    B: Adjacent roles
+boards: []

@@ -14,6 +14,8 @@ description: Turn today's discovery results into opportunity notes. Reads the sc
 - `vault/Market Intel/ATS Inbox.md`: today's block (`## <today> — N new`). Each entry carries Status, Score with its rationale, Match (title or responsibility), Location with its flag, Comp, Lane, ATS req id, and the posting URL
 - `vault/Companies/` and `vault/Tracking/Companies.md` for what is already tracked
 
+Read `config/global-policy.md` when Brazil remote mode is enabled in the board configuration. In that mode, verify the full job description and official employer page; do not put ambiguous eligibility in Now. Apply the global policy before writing recommendations or application packages. Save drafts under `vault/Application Packages/` using a safe company/role identifier; never overwrite existing drafts silently. If private résumé evidence is missing, report that blocker instead of fabricating a draft.
+
 ### Steps
 1. If today's inbox block is missing, stop and report that discovery has not run today (the orchestrator runs `python3 scripts/jobfinderos_discover.py` first). **Fallback, only when asked:** fetch each Tier 1 board from the profile's URL table with `WebFetch` (JSON endpoints preferred), score against the rubric, and continue; label the report "fallback: LLM fetch".
 2. For every entry scored at or above `thresholds.log`, create or update `vault/Companies/<Company>/<Company> — <Role>.md` per the opportunity template in `CLAUDE.md`. Carry over the score and rationale, the match mode, the location and comp flags, and the posting URL. Read the posting when the rationale leaves a question open; do not re-score unless the rubric clearly disagrees, and say why if you do.
