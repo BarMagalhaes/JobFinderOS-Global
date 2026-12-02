@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 
 from .config import Filters
+from .global_eligibility import brazil_location
 
 REMOTE_US_RE = re.compile(
     r"(remote\s*[-,/]?\s*(us|u\.s\.|usa|united\s+states|america|anywhere\s+in\s+the\s+us)"
@@ -101,6 +102,8 @@ def _strip_remote_words(part: str) -> str:
 
 def classify_location(loc: str, tier: object, f: Filters) -> tuple[str, str]:
     """-> (clean | hub_flag | drop, human reason)"""
+    if f.brazil_remote:
+        return brazil_location(loc)
     if not loc:
         return "hub_flag", "no location listed - verify"
 
