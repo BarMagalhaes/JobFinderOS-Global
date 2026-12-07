@@ -45,3 +45,25 @@ class FreeDiscoveryTests(unittest.TestCase):
         self.assertEqual(freshness("2026-11-24T12:00:00+00:00", "ashby", NOW), "older")
         self.assertEqual(freshness("2026-12-02T12:00:00+00:00", "greenhouse", NOW), "unknown")
         self.assertEqual(freshness("2026-12-03T12:00:00+00:00", "lever", NOW), "unknown")
+
+    def test_legal_innovation_titles_in_brazil_mode(self):
+        titles = ["Legal Technology & Operations Manager",
+                  "Legal Operations and Innovation Manager",
+                  "Senior Manager, Legal AI Operations",
+                  "Legal Innovation Manager", "Legal Transformation Manager",
+                  "Head of Legal Operations", "Legal Technology Program Manager",
+                  "Legal AI Enablement Manager", "Legal Systems & Innovation Manager",
+                  "Legal Technology Portfolio Manager"]
+        rows = [job(str(i), title, "Remote - Brazil", "Independent contractor")
+                for i, title in enumerate(titles)]
+        rows += [job("us", titles[0], "Remote - US", "US only"),
+                 job("other", "Software Engineer", "Remote - Brazil", "")]
+        report = scan(CFG, DictTransport({URL: rows}), NOW)
+        self.assertEqual(report["review_count"], len(titles))
+        self.assertEqual({j["title"] for j in report["jobs"]}, set(titles))
+        self.assertTrue(all(j["lane"] == "A" for j in report["jobs"]))
+        from jfgraph.config import Filters
+        from jfgraph.gates import passes_leadership
+        self.assertFalse(passes_leadership(titles[0], Filters.from_dict({
+            "brazil_remote": False, "leadership_only": False,
+            "function_terms": "program manager"}))[0])
