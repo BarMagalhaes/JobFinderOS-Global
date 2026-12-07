@@ -76,7 +76,14 @@ class Filters:
         self.leadership_re = _compile_alts(self.seniority_terms, word_boundary=True)
         fn = "|".join(t for t in [self.function_terms, *self.extra_function_terms] if t)
         self.function_re = _compile_alts(fn, word_boundary=False)
-        self.lane_a_re = _compile_alts(self.priority_function_terms, word_boundary=False)
+        priority = self.priority_function_terms
+        if self.brazil_remote and self.function_terms:
+            # Add legal innovation vocabulary without replacing private filters.
+            legal_titles = r"\blegal\s+(?:technology|tech|ai|innovation|systems|transformation|operations)\b"
+            fn = "|".join(t for t in (fn, legal_titles) if t)
+            self.function_re = _compile_alts(fn, word_boundary=False)
+            priority = "|".join(t for t in (priority, legal_titles) if t)
+        self.lane_a_re = _compile_alts(priority, word_boundary=False)
         self.ic_override_re = _compile_alts(self.ic_override_terms, word_boundary=True)
         self.home_region_re = _compile_alts(self.home_region_terms, word_boundary=True)
 
