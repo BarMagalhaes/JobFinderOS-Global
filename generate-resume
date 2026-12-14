@@ -1,0 +1,165 @@
+---
+name: "generate-resume"
+description: "Write a tailored software engineering resume for one job posting from the user's own resume. Works with no setup: the user can just paste or attach a resume and a posting. Use for 'tailor my resume for X' and for the resume half of every generate-docs run."
+---
+
+# Generate a tailored resume
+
+Writes one tailored software engineering resume for one job posting, using only facts from the user's own resume, following the r/resumes guide (summary, context lines, cause-and-effect bullets, tense, relevant skills). It runs on its own ("tailor my resume for <company>") and generate-docs calls it for the resume half of its runs.
+
+## Inputs (no setup needed)
+
+Gather these from whatever the user has. Nothing here requires a special folder.
+
+- **The master resume:** the only source of facts. Use, in this order: a resume the user pasted or attached in this conversation (PDF, .docx, .md or text); otherwise `Resume/Master-Resume.md` (or any obvious master resume file) in the current folder; otherwise ask the user to paste or attach their resume, and stop until they do. If the master has notes on how to tailor from it (roles to use rarely, evidence for specific domains, links to open-source work), follow them.
+- **The posting:** use, in this order: text the user pasted; a link they gave (fetch it, with browser tools if the page is client-rendered); a saved file such as `Job Listings/<Company> - <Role>.md`. If you can't read a real posting (login wall, expired, a different role), say so and ask for the text. No readable posting, no resume.
+- **Optional, only if they exist:** a job thesis or positioning notes (e.g. `Job-Thesis.md`: IC vs. tech lead, frontend vs. backend depth), a project instructions file such as `CLAUDE.md` with a resume format or build command, and notes on the company (e.g. `Company Research/<Company>.md`), used only to decide emphasis. Company facts never go into the resume.
+
+If something important is missing from the master (no dates on a role, no company names), ask once rather than guess.
+
+## Hard rules
+
+1. Every title, date, tool, number and claim comes from the master. Numbers are copied verbatim: never round, combine or estimate. No skill the master doesn't list.
+2. Never list a title the user didn't hold or imply responsibilities they didn't have (no "led a team of", "managed", "architected the platform" unless the master says so).
+3. Never copy the posting's sentences, adjectives or sentence stems. Do use its exact names for languages, frameworks, tools and standard role terms the user really has, because ATS keyword matching is literal.
+4. Leave out: objective statements, soft-skill claims, references or "references available upon request", hobbies, GPA, coursework, photos, skill ratings, hidden text or keywords.
+5. Tense: the current role (while it says "Present") is in present tense (Builds, Deploys); every past role is in past tense. No "I", "my" or "me".
+6. Each fact appears once per resume. If the same fact shows up in more than one role in the master, use it only in the role where it matters most for this posting. Don't reuse a phrase across roles either.
+7. The dates must back the summary. If the summary claims "N+ years", the role that starts that count stays in with at least its title, dates and one bullet. Never drop a role in a way that opens a visible gap. Concurrent roles can be dropped freely. Never stretch dates to hide a gap; a real gap gets a plain line such as "Personal leave of absence" with dates and no explanation.
+8. No em dashes in bullets or the summary; en dashes only in date ranges. Bold only on the name, section headings, companies and skill labels.
+9. Keep the header the way the user's master has it. If the user asks to hide their location, the title line under the name carries no city, state or country.
+
+## Step 1: Read the posting like the hiring manager
+
+Note for yourself (not in the resume):
+- The target title and level, the 3 to 5 things this job mostly does, and the problems they need solved.
+- Every named language, framework, cloud service and tool, in the posting's exact spelling.
+- Company context: industry, size or stage, product, customers. At a small company the resume likely goes straight to the future boss or an engineer, so more technical language is fine. At a large one, make scope and results easy to scan.
+- Location or eligibility requirements (countries, time zones, work authorization), to flag in the report, never to answer in the resume.
+- Anything the posting asks about the resume itself (format, length, a Word file).
+
+## Step 2: Pick the angle and the roles
+
+- If the master has several summary variants (e.g. Default, Backend, Frontend, Mobile, Platform/SRE), pick the one closest to the posting. If it has none, write the summary from scratch in Step 3.
+- Include every role that supports the posting or the years of experience. Include niche roles (e.g. embedded, game dev, IT/sysadmin work) only when the posting matches their specialty. When one is out, also drop its specialty terms from the summary and Skills.
+- Side roles (teaching assistant, bootcamp mentor, freelance gigs): leave off unless the posting values them.
+- Projects: include open-source, research or side projects when they match the posting's focus; otherwise only if there's room.
+- Same company, different roles with different scope: separate entries, with the company context line on the first one only. If a role change was a promotion (and the master says so), say so as a bullet in the newer role.
+- Domain-specific postings (e.g. healthcare, gaming, e-commerce): keep the context line that shows the relevant domain evidence. Posting asks for open-source or public work: use the GitHub links the master provides.
+
+## Step 3: Summary (40 to 60 words)
+
+Two parts, in this order:
+1. **Who they are**, aligned to the target: professional identity and area, e.g. "Full-stack engineer with 6+ years building TypeScript and Go services for e-commerce and logistics platforms." Align the wording with the posting's focus, but only with titles and areas they really hold.
+2. **Two or three results** from the master that match the posting's top needs, with their real numbers.
+
+Count the words with a script if you can run one, otherwise by hand; outside 40 to 60, rewrite. Keep the summary even when a cover letter goes with the resume.
+
+## Step 4: Experience
+
+Most recent role first. Set a bullet budget per role for two pages, for example:
+
+| Role | Bullets |
+|---|---|
+| Current role | 3 to 5 |
+| Previous role | 3 to 5 |
+| Older roles | 2 to 3 |
+| Oldest / least relevant roles | 1 to 2 |
+
+The current role should get the most bullets and each older role fewer. If the current role has few facts in the master, the next role may have one more than it, never more.
+
+For each role:
+1. **Context line** (italic, the line right after the dates, first entry per company only): one line covering what the company does, who it serves and what the user's work supported, taken from the master. If the master says nothing about the company, leave the context line out rather than invent one.
+2. **Choose bullets**: the duties the posting names go first, then the strongest results. Main functions only; skip small details.
+3. **Write each bullet as cause and effect**, choosing the formula that fits the fact:
+   - *Result-first*, when there's a strong number: "Cut p95 checkout latency from 1.2 s to 300 ms by caching cart pricing in Redis and batching inventory lookups."
+   - *PAR (problem, action, result)*, when the problem matters: "Stopped weekly on-call pages from a flaky nightly import: replaced the cron script with an idempotent Kafka consumer with retries and a dead-letter queue."
+   - *Action + skill + result*, for tool-heavy lines: "Moved 40 services from hand-written Helm charts to Terraform and Argo CD, cutting deploy time from 45 to 8 minutes."
+   - *STAR*, only when the situation is needed to understand the result: "When the Postgres primary ran out of disk during a product launch, promoted a replica, rewrote the failover runbook and added disk alerts that caught the next incident days early."
+   Vary the shapes and openings: no two bullets in one role start with the same verb.
+4. **Put the posting's tools into bullets** where the user really used them; a skill shown in use is stronger than a skill listed.
+5. **Show soft skills through facts** (design reviews with product, mentoring interns through their first PRs, writing an RFC other teams adopted), never by naming them.
+6. **No number?** State scope instead (services, repos, requests per second, regions, daily active users), but only scope the master gives. Otherwise keep the bullet plain rather than invent.
+7. Keep each bullet to one or two lines; cut clauses that don't serve this posting.
+
+## Step 5: Skills
+
+- 5 to 8 labeled rows (`- Label: items`, e.g. Languages, Frameworks, Cloud & Infrastructure, Databases, Testing & CI/CD), only tools relevant to this posting, most relevant row first, and a spoken-languages row last if the master lists them (name it "Spoken Languages" if a programming-languages row already uses "Languages").
+- Use the posting's exact names for tools the user has ("PostgreSQL" vs "Postgres", "Node.js" vs "Node"), and spell out an important acronym once ("Infrastructure as Code (IaC)").
+- Prefer skills that also appear in a bullet. No basic office software, no ratings, no posting keyword the user doesn't have.
+- Versions: name the language, framework or model family the posting uses (e.g. React, Java, Claude); list exact versions only if the posting asks.
+
+## Step 6: Projects, education, certifications
+
+- **Education** goes after experience once the user has several years of work: `### <Degree> — <Institution>` with `<City, Country> · <Mon YYYY> – <Mon YYYY>` (or dates only if the master has no location). No GPA, no coursework.
+- **Projects:** when chosen in Step 2, one or two bullets on what was built, how, and the result (stars, users, adoption, if the master has them). Keep the heading short (the stack goes in the context line) so it doesn't collide with the dates.
+- **Certifications:** include when the posting touches the certified area (cloud, Kubernetes, security) and there's room. Write them as one line joined with " · ", not a bulleted list.
+
+## Step 7: Keyword coverage
+
+List the posting's named languages, frameworks, services and tools. Mark each one covered (the master has it) or uncovered. Each covered term appears at least once under its exact name, in a bullet if possible, otherwise in Skills. Uncovered terms stay out and go into the report as `GAP:` items. No stuffing: no term more than two or three times in the whole resume.
+
+## Step 8: Write and build
+
+1. Write the resume as Markdown in this shape, using the name and contact details exactly as the master has them:
+
+```
+# <Full Name>
+<Title> | <Focus> | <Stack>
+<Phone> · <Email> · <LinkedIn> · <GitHub>
+
+## Summary
+
+<40 to 60 words>
+
+## Skills
+
+- Label: items
+- Spoken Languages: ...
+
+## Professional Experience
+
+### <Role> — <Company>
+<Location> · <Mon YYYY> – <Mon YYYY or Present>
+_<one-sentence context line>_
+- bullet
+
+## Projects
+
+## Education
+
+## Certifications
+```
+
+Leave out any section the master has nothing for. If a project instructions file defines a different resume format, follow that instead.
+
+2. Save it where it fits:
+   - If the user has a job-hunt folder with an `Applications/` folder, save to `Applications/<Company>/<Candidate> - Resume.md` (with the role in the name if the company has two roles needing different documents).
+   - Otherwise save `<Candidate> - <Company> - Resume.md` in the current folder or the session's output folder.
+   - If you can't save files at all, show the full resume in chat.
+   `<Candidate>` is the plain First Last from the master's name header, with no nicknames or parentheticals.
+3. Build a PDF next to it, using the first option that works:
+   - a build command from a project instructions file, if one is defined;
+   - the docx skill (if available) to render a temporary .docx, then `soffice --headless --convert-to pdf`, then delete the .docx;
+   - `pandoc` or any other Markdown-to-PDF tool that's installed.
+   Keep the layout ATS-safe: single column, no tables, text boxes, images or icons, contact info in the body (never a page header or footer), standard headings, a standard font (Calibri, Arial or Georgia) at 10 to 12pt, plain round bullets. If no tool can make a PDF, deliver the .md (or a .docx) and tell the user they can paste it into Google Docs or Word and export it as PDF.
+4. Check the result:
+   - **Pages:** one or two. At three, trim the oldest bullets first, then the least relevant bullets in recent roles, then Skills rows. If page 2 holds only a lone short section, trim to one page or rebalance.
+   - **Layout:** no role header left alone at the bottom of a page, no heading colliding with its dates.
+   - **ATS text check:** if `pdftotext` is available, `pdftotext "<pdf>" - | head -40` must show the name, title line, contact line with an intact email, then Summary, Skills and Professional Experience in order with readable dates. Fix anything scrambled before shipping. If the posting asks for a Word file, also build a .docx and say so in the report.
+
+## Step 9: Self-check before finishing
+
+- Every number, tool, title and date traces to the master.
+- Summary is 40 to 60 words, starts with who they are, and carries real results.
+- Tense: current-role bullets use present-tense verbs; every other role uses past tense.
+- No fact or phrase repeated across roles.
+- No soft-skill or stock words: driven, passionate, problem-solver, team player, excellent communication, detail-oriented, results-oriented, proven track record, leveraged, spearheaded, synergy, rockstar, ninja.
+- Uniqueness: could this bullet sit on a stranger's resume for this job? Rewrite it around their real work or cut it.
+- No sentence or stem copied from the posting.
+- The date span supports any "N+ years" claim.
+- If generate-docs is also writing a cover letter, the two agree on titles, dates and numbers.
+
+## Step 10: Hand back
+
+When generate-docs called this skill, give it the final Markdown and the file paths. Then report to the user in a few lines: where the files are (or the resume in chat), roles included and dropped and why, page count, covered keywords, `GAP:` keywords, any bullet softened because it outran the master, and any location or eligibility requirement in the posting. Remind them to read it before sending.
