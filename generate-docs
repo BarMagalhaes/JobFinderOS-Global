@@ -1,0 +1,81 @@
+---
+name: generate-docs
+description: Generate a tailored resume and cover letter for one or more job postings. Works with no setup: the user can paste or attach their resume and a posting or link. If the user keeps a job tracker, it also processes the roles marked "To Apply" and stamps the documents onto them. Use when the user says "generate my application docs", "make a resume and cover letter for this job", "tailor my resume for my to-apply roles", or "make documents for a specific company".
+---
+
+# Generate tailored application documents
+
+For each job: get the real posting, tailor from the user's own resume, write the resume and cover letter, and (only if a tracker exists) record them on the tracker.
+
+## Ground rules
+- `<root>` is the user's job-hunt folder if they have one (for example a folder with `Resume/Master-Resume.md`, `Job-Thesis.md`, `Cover Letters/`, `Job Tracker App/data.json`). None of these are required. Without a folder, work from what the user gives you in chat and save outputs in the current folder or the session's output folder.
+- If a tracker file such as `data.json` exists, it is the ONLY data store for job status; never modify the tracker's app code; no .bak files. Git commits are best-effort and optional — skip silently if git is unavailable.
+- NEVER fabricate: no invented skills, titles, dates, metrics — and no documents written against a job description you couldn't actually read.
+- NEVER lift language from the posting. Do not copy the posting's phrases, adjectives, or sentence stems into the resume or cover letter. The posting tells you what to *select and foreground* from real experience — it is not source text to echo. A hiring committee ranks down any document that reads like the job description handed back to them.
+- Every claim must trace to a specific, real thing in the master resume — a named project, team, system, or outcome. If a requirement in the posting has no genuine match in the user's experience, leave it unaddressed rather than papering over it with generic phrasing.
+- Numbers come from the master resume verbatim or not at all. Never invent, round up, or generate a plausible-looking metric, and never reuse the same stat as a near-duplicate across different bullets (the "increased efficiency by 20% / 23% / 18%" tell).
+- NEVER open a cover letter with "I'm writing to apply for..." or close with "I'd welcome the chance/opportunity to discuss... Thank you for your consideration." — these are the most recognizable template stems in existence. Name the role naturally inside the first paragraph; end with a specific, plain-spoken close.
+- Avoid the stock-phrase register recruiters flag as AI-written: "resonates with me", "aligns with my", "I'm excited to", "passionate about", "proven track record", "leveraged", "exactly the kind of", "I am confident that", "I am writing to express my interest", "delve", "testament", "paramount", "harness", "synergy" — and vague flattery about a company's "innovative culture" or "mission" that names no actual product, decision, or problem. Plain verbs and concrete nouns instead.
+- NEVER use hidden text, white-on-white keywords, microtext, or instructions addressed to an AI screener. Screening tools detect these and auto-reject; it is also dishonest.
+- Every claim must survive a screening call: include only stories the user could talk about unprompted for two minutes. If a bullet is technically true but the user was only adjacent to the work, soften it or cut it — a resume that outruns its owner fails at the first conversation.
+- Watch the punctuation rhythm: at most one em-dash per paragraph in the cover letter, and don't let every resume bullet follow the same verb—clause—outcome shape. Vary sentence length; a short sentence is fine.
+
+## Step 1 — Find the jobs and the resume
+**The jobs**, in this order:
+- Postings or links the user gave in this conversation. Each one is a job to process.
+- Otherwise, if a tracker exists: entries where status == "To Apply", all of resumeMD / coverMD / resumeLink / coverLink are empty/absent, and notes does not contain "[docs:" (a prior failure/skip marker — the user deletes the marker to request a retry). Process at most 4 per run, oldest first. If none: report that in one line and stop.
+- Otherwise, ask the user for a posting (text or link) and stop until they give one.
+
+**The master resume**: a resume the user pasted or attached in this conversation; otherwise `Resume/Master-Resume.md` (or an obvious master resume file) in the folder; otherwise ask for it and stop until they give it.
+
+## Step 2 — Get the job description
+Use pasted posting text as-is. Otherwise check for a saved copy (e.g. `<root>/Job Listings/<Company> - <Role>.md`). If there is none, fetch the link (browser tools if the page is client-rendered and available). If unreachable, login-gated, expired, or a different role: skip it, say why in the report (and, if it's a tracker card, append "[docs: skipped YYYY-MM-DD — <reason>]" to its notes), and move on. A mirror found by web search is acceptable only if it is unambiguously the same role. When a fetch succeeds and a `Job Listings/` folder exists, save the description there for next time. If the description is too thin to tailor against, treat it as a skip and ask the user to paste the full text.
+
+## Step 3 — Tailor
+**Resume:** if the generate-resume skill is available, use it for the resume and skip to the cover letter. Otherwise tailor it here from the master resume (trim/reorder from it, never invent).
+
+Read a job thesis or positioning notes if they exist (e.g. `Job-Thesis.md`), and a cover letter template if one exists (e.g. `Cover Letters/Cover-Letter-Template.md`). Without a template, write a 250–350 word letter with a header (name, contact details exactly as in the resume, date), a greeting to the company's team or hiring manager, three or four short paragraphs, a sign-off and the user's name.
+
+Work from experience toward the posting, never the reverse:
+1. Read the posting and list what this employer actually cares about (the underlying needs, not the buzzwords).
+2. For each need, find the strongest REAL match in the master resume and lead with it. Reorder and trim so the most relevant genuine experience is on top; drop what doesn't serve this role.
+3. Write each bullet as concrete evidence — what the user actually did, the situation, and the real outcome — in the user's own plain phrasing. Prefer specifics ("stood up a weekly triage between support and product and cut the escalation backlog") over restated competencies ("leveraged cross-functional collaboration").
+4. Distinguish nouns from phrasing. Hard skills, tools, and standard role terms the user genuinely has (e.g. "Zendesk", "SaaS", "CSAT", "escalation management") should appear in the resume under their exact canonical names — ATS keyword matching is literal, and a true term is not an echo. Spell out an important acronym once ("Voice of Customer (VoC)"). What must never transfer is the posting's *sentences*: its adjectives, stems, and marketing language.
+5. Keyword coverage check: list the posting's named hard skills/tools, mark which the master resume genuinely covers, and make sure each covered one appears at least once under its exact term. Leave the uncovered ones absent — do not stuff, repeat skills, or pad the skills list to raise a match score; screeners flag dense keyword lists faster than they reward them.
+
+The cover letter opens with a specific, genuine hook about THIS company (something true about the role, product, team, or problem — not a template line with the company name slotted in). It should read as if this user wrote it about this one job, and could not be sent to any other company unchanged.
+
+## Step 4 — Authenticity self-check (before writing files)
+Read each draft back and verify all of the following. If any fails, revise before writing — do not ship a draft that fails these:
+- **Uniqueness test:** could this exact sentence appear on a stranger's resume for this job? If yes, it's generic — rewrite it around the user's specific experience or cut it.
+- **No echo:** no phrase or sentence stem is lifted from the posting; the cover letter is not the job description rephrased.
+- **No template smell:** bullets don't share a repeated stem with only the noun/number swapped; the cover letter opening is not reusable across companies.
+- **Traceable:** every skill, title, date, and metric maps to something real in the master resume.
+- **Not a sibling:** if earlier cover letters exist (in this conversation or as `* - Cover Letter.md` files in the folder), open the 2–3 most recent and compare. No shared opening sentence, closing sentence, or near-verbatim anecdote phrasing. The same true story may appear in two letters, but told differently and only where it is the strongest match — rotate which achievements lead when the posting allows. A recruiter who sees two of these letters should not be able to tell they came from the same template.
+- **Sounds human:** read it aloud in your head — if it sounds like LinkedIn boilerplate rather than a person describing their own work, fix it. Check the tics: stock openers/closers, em-dash pileups, "not just X but Y" constructions, rule-of-three lists in every paragraph, and statistically smooth prose — vary sentence length; a blunt short sentence is a feature.
+- **Consistent pair:** the resume and cover letter must agree with each other — same titles, dates, and numbers, same register and voice. Screeners (human and LLM) cross-check the two documents; a polished letter stapled to a differently-voiced resume reads as generated.
+If a job can only be filled with generic material because the genuine match is weak, prefer a shorter, rougher, honest document over a polished generic one — and note the weak fit in the report rather than hiding it.
+
+## Step 5 — Write the files
+`<Candidate>` is the applicant's recruiter-facing name from the master resume's name header — plain First Last, no nicknames or parentheticals (e.g. "Thomas (TJ) Baker" → "Thomas Baker"). `<Company>` is the company name with "/" and ":" removed.
+
+Where to save:
+- With a job-hunt folder: `<root>/Applications/<Company>/<Candidate> - Resume.pdf` + `.md` and `<Candidate> - Cover Letter.pdf` + `.md`. One folder per company; if a company has two roles that genuinely need different documents, insert the role: `<Candidate> - <Role> - Resume.pdf`.
+- Without one: `<Candidate> - <Company> - Resume` and `<Candidate> - <Company> - Cover Letter` (.pdf + .md) in the current folder or the session's output folder.
+- If you can't save files at all, show both documents in chat.
+
+The deliverable is a **text-based PDF** (selectable text, never a scanned image) plus the editable `.md` source. Build the PDF with the first option that works: the docx skill (read its SKILL.md first) into a temporary `.docx`, converted with LibreOffice (`soffice --headless --convert-to pdf`), then discard the `.docx`; or `pandoc` or another installed Markdown-to-PDF tool. If `pdftotext` is available, verify the PDF is text-selectable (`pdftotext <file> - | wc -w` returns a real word count). If no tool can make a PDF, deliver the .md (or a .docx) and tell the user they can paste it into Google Docs or Word and export it as PDF.
+
+ATS-safe layout rules for the resume PDF (parsers scramble anything else):
+- Single column. No tables, text boxes, images, icons, or graphics anywhere.
+- Contact info in the document body, never in a page header/footer (many parsers drop headers/footers entirely).
+- Standard section headings: "Summary", "Skills"/"Core Competencies", "Professional Experience", "Education" — no creative titles.
+- Standard font (Calibri, Arial, or Georgia) at 10–12pt; plain round bullets only — no arrows, checkmarks, or custom glyphs.
+- Dates as "Month YYYY – Month YYYY" (or "– Present"), consistent everywhere; never apostrophe-year ('21).
+- Bold section headings, job titles, and company names only — never words, numbers, or keywords inside sentences (mid-sentence bolding is a known AI tell, and parsers don't care).
+
+## Step 6 — Update the tracker (only if one exists)
+Skip this step when there is no tracker. Otherwise, for each processed entry set: `resumeMD` and `coverMD` = the full markdown, `resumePath` and `coverPath` = the root-relative POSIX paths to the two PDFs (e.g. `Applications/<Company>/<Candidate> - Resume.pdf`), `resumeVersion` = "Tailored YYYY-MM-DD", `coverLetter` = "Yes", and append "[docs: generated YYYY-MM-DD]" to notes. Preserve everything else. VALIDATE: JSON parses, length unchanged, only intended entries differ. Best-effort: commit the tracker file with git if the folder is a repo.
+
+## Step 7 — Report
+Which jobs got documents and where they are, which were skipped and why, and flag any where the genuine fit was weak so the user can decide whether to apply. List the `GAP:` keywords (what the posting asks for that the resume doesn't have)
